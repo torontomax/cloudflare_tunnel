@@ -1,0 +1,28 @@
+version: '3.8'
+
+services:
+  # Servidor Web (Sua Página HTML)
+  web-server:
+    image: nginx:alpine
+    container_name: nginx-estatico
+    restart: always
+    networks:
+      - rede-lab
+    volumes:
+      - ./html:/usr/share/nginx/html:ro  # Pasta local com seu index.html
+    # Nota: Não abrimos a porta 80 para o host, mantendo o ambiente fechado.
+
+  # Túnel Cloudflare
+  cloudflared:
+    image: cloudflare/cloudflared:latest
+    container_name: cloudflared-tunnel
+    restart: unless-stopped
+    networks:
+      - rede-lab
+    environment:
+      - TUNNEL_TOKEN=${CF_TUNNEL_TOKEN}
+    command: tunnel --no-autoupdate run
+
+networks:
+  rede-lab:
+    driver: bridge
